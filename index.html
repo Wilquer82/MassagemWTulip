@@ -148,8 +148,8 @@
         min-height: 100vh;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 3rem;
+        justify-content: center;
+        gap: clamp(2rem, 7vw, 6rem);
         padding: 8rem 6% 5rem;
         position: relative;
         background: linear-gradient(
@@ -162,7 +162,7 @@
       }
 
       .hero-content {
-        flex: 1;
+        flex: 0 1 540px;
         max-width: 540px;
         z-index: 2;
       }
@@ -175,7 +175,7 @@
         color: var(--oliva);
         padding: 0.45rem 1.1rem;
         border-radius: 50px;
-        font-size: 0.82rem;
+        font-size: 0.76rem;
         font-weight: 500;
         margin-bottom: 1.6rem;
         box-shadow: var(--shadow);
@@ -248,7 +248,7 @@
 
       /* Foto do Hero - CORRIGIDA */
       .hero-image {
-        flex: 0 0 400px;
+        flex: 0 1 400px;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -972,7 +972,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          Atendimento humanizado
+          Formação Top Corpus · Atendimento humanizado
         </div>
         <h1>Sua primeira sessão <span>comigo</span></h1>
         <p>
