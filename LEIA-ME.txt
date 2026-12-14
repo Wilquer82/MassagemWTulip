@@ -1,4 +1,4 @@
-HOME MASSAGEM — Pacote de Identidade Visual + Site
+HOME MASSAGEM HUMANIZADA — Pacote de Identidade Visual + Site
 Tema: Tulipas Brancas
 ================================================
 
@@ -33,8 +33,8 @@ FONTES:
 COMO COLOCAR NO AR RÁPIDO:
 1. Abra o index.html no navegador e teste
 2. Crie conta gratuita no Netlify.com
-3. Arraste a pasta inteira "home-massagem" para o Netlify
-4. Pronto! Você terá um link tipo https://homemassagem.netlify.app
+3. Arraste a pasta inteira "home-massagem-humanizada" para o Netlify
+4. Pronto! Você terá um link tipo https://homemassagemhumanizada.netlify.app
 
 Ou me avise se quiser que eu ajuste textos, preços, cores ou adicione mais seções.
 
