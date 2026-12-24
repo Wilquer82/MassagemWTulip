@@ -2,14 +2,14 @@ const express=require('express');const crypto=require('crypto');const path=requi
 const {SERVICOS,CIDADES,horariosLivres,validar,minutos}=require('./agenda');
 const {montarEvento,filtrarEventos,eventosPurgaveis,isoSP}=require('./eventos');
 const app=express();app.use(express.json());app.use(express.static(path.join(__dirname,'public')));
-let col=null;let colEventos=null;let memoria=[];let memoriaEventos=[];
+let col=null;let colEventos=null;let colTravas=null;let memoria=[];let memoriaEventos=[];let filasMemoria=new Map();
 async function conectar(){
  if(process.env.MONGODB_URI){
    const {MongoClient}=require('mongodb');
    const client=new MongoClient(process.env.MONGODB_URI);
    await client.connect();
    const db=client.db(process.env.MONGODB_DB||'home_massagem_agendamento');
-   col=db.collection('agendamentos');colEventos=db.collection('eventos');
+   col=db.collection('agendamentos');colEventos=db.collection('eventos');colTravas=db.collection('travas_agenda');
    await col.createIndex({data:1,hora:1});await colEventos.createIndex({seq:1});
    console.log('Mongo conectado');
  } else console.log('Sem MONGODB_URI: memória local (só desenvolvimento)');
@@ -20,6 +20,39 @@ async function atualizar(id,campos){
  if(col){const {ObjectId}=require('mongodb');let oid;try{oid=new ObjectId(id)}catch{return null}
    const r=await col.findOneAndUpdate({_id:oid},{$set:campos},{returnDocument:'after'});return r;}
  const d=memoria.find(x=>x._id===id);if(d)Object.assign(d,campos);return d||null;
+}
+// Trava atômica por dia (profissional única: a Silmara). Duas pessoas
+// marcando ao mesmo tempo são serializadas: a segunda só valida depois que
+// a primeira gravou, então enxerga o horário ocupado — incluindo a margem
+// de deslocamento, que faz parte da validação dentro da trava.
+// No Mongo, a trava é um documento único por dia adquirido com
+// findOneAndUpdate atômico (com expiração, para não travar para sempre se o
+// processo cair no meio). Em memória, fila de promessas por dia.
+const TRAVA_EXPIRA_MS=15000, TRAVA_ESPERA_MS=10000;
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+async function comTravaDoDia(data,fn){
+ if(!colTravas){
+   const anterior=filasMemoria.get(data)||Promise.resolve();
+   let liberar;const minha=new Promise(r=>liberar=r);
+   filasMemoria.set(data,anterior.then(()=>minha));
+   await anterior;
+   try{return await fn();}finally{liberar();}
+ }
+ const token=crypto.randomUUID();const limite=Date.now()+TRAVA_ESPERA_MS;
+ while(true){
+   const agora=new Date();
+   try{
+     const r=await colTravas.findOneAndUpdate(
+       {_id:'agenda:'+data,$or:[{token:null},{expiraEm:{$lt:agora}}]},
+       {$set:{token,expiraEm:new Date(agora.getTime()+TRAVA_EXPIRA_MS)}},
+       {upsert:true,returnDocument:'after'});
+     if(r&&r.token===token)break;
+   }catch(e){ if(e.code!==11000)throw e; } // outro processo criou/adquiriu primeiro
+   if(Date.now()>limite)throw Object.assign(new Error('Agenda ocupada, tente de novo em instantes'),{status:503});
+   await dormir(50+Math.random()*100);
+ }
+ try{return await fn();}
+ finally{await colTravas.updateOne({_id:'agenda:'+data,token},{$set:{token:null,expiraEm:new Date(0)}}).catch(()=>{});}
 }
 async function registrarEvento(tipo,doc,extras){
  const ev=montarEvento(tipo,doc,extras);
@@ -44,11 +77,18 @@ async function criar(req,res,canalOrigem='site'){
  const s=SERVICOS.find(x=>x.id===servico);
  if(!s||!CIDADES.includes(cidade)||!nome||!telefone||!endereco||lgpd!==true)
    return res.status(400).json({erro:'Preencha serviço, cidade, nome, telefone, endereço e aceite LGPD'});
- const erro=validar(data,hora,servico,await listar());
- if(erro)return res.status(409).json({erro});
- const doc=await inserir({servico:s.nome,servicoId:servico,preco:s.preco,duracao:s.duracao,cidade,bairro:bairro||'',data,hora,nome,telefone,endereco,observacao:observacao||'',status:'confirmado',criadoEm:new Date().toISOString()});
- await registrarEvento('agendamento_criado',doc,{canalOrigem});
- res.status(201).json({agendamento:{id:String(doc._id),servico:doc.servico,preco:doc.preco,cidade,data,hora,nome}});
+ try{
+  const resultado=await comTravaDoDia(data,async()=>{
+   const erro=validar(data,hora,servico,await listar());
+   if(erro)return{erro};
+   const doc=await inserir({servico:s.nome,servicoId:servico,preco:s.preco,duracao:s.duracao,cidade,bairro:bairro||'',data,hora,nome,telefone,endereco,observacao:observacao||'',status:'confirmado',criadoEm:new Date().toISOString()});
+   await registrarEvento('agendamento_criado',doc,{canalOrigem});
+   return{doc};
+  });
+  if(resultado.erro)return res.status(409).json({erro:resultado.erro+' — escolha outro horário'});
+  const doc=resultado.doc;
+  res.status(201).json({agendamento:{id:String(doc._id),servico:doc.servico,preco:doc.preco,cidade,data,hora,nome}});
+ }catch(e){res.status(e.status||500).json({erro:e.message});}
 }
 app.post('/api/agendamentos',criar);
 function chaveBot(req,res,next){
@@ -107,6 +147,8 @@ app.post('/api/admin/login',(req,res)=>{
 });
 app.get('/api/admin/agendamentos',authAdmin,async(req,res)=>res.json({agendamentos:await listar()}));
 app.patch('/api/admin/agendamentos/:id',authAdmin,async(req,res)=>{
+ const diaTrava=req.body.data||(await listar()).find(x=>String(x._id)===req.params.id)?.data;
+ try{await comTravaDoDia(diaTrava,async()=>{
  const campos={};
  const anterior={...(await listar()).find(x=>String(x._id)===req.params.id)};
  if(!anterior)return res.status(404).json({erro:'Não encontrado'});
@@ -130,10 +172,12 @@ app.patch('/api/admin/agendamentos/:id',authAdmin,async(req,res)=>{
  if(camposContato.length)
    await registrarEvento('contato_alterado',d,{canalOrigem:'painel',camposAlterados:camposContato});
  res.json({ok:true});
+ });}catch(e){if(!res.headersSent)res.status(e.status||500).json({erro:e.message});}
 });
 app.post('/api/admin/bloqueios',authAdmin,async(req,res)=>{
  const {data,hora,duracao}=req.body||{};
  if(!data||!hora)return res.status(400).json({erro:'Data e hora obrigatórias'});
+ try{await comTravaDoDia(data,async()=>{
  const existentes=(await listar()).filter(d=>d.data===data&&d.status!=='cancelado'&&d.servicoId!=='bloqueio');
  const ini=minutos(hora),fim=ini+(duracao||60);
  const conflito=existentes.find(d=>ini<minutos(d.hora)+d.duracao&&minutos(d.hora)<fim);
@@ -141,6 +185,7 @@ app.post('/api/admin/bloqueios',authAdmin,async(req,res)=>{
  await registrarEvento('bloqueio_criado',doc,{canalOrigem:'painel'});
  if(conflito)await registrarEvento('conflito_bloqueio',doc,{canalOrigem:'painel',conflitoCom:String(conflito._id)});
  res.status(201).json({id:String(doc._id),conflito:conflito?String(conflito._id):null});
+ });}catch(e){if(!res.headersSent)res.status(e.status||500).json({erro:e.message});}
 });
 const port=process.env.PORT||3000;
 if(require.main===module)conectar().then(()=>app.listen(port,()=>console.log('Ouvindo',port)));
