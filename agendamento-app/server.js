@@ -99,7 +99,10 @@ function chaveBot(req,res,next){
 app.get('/api/integracao/disponibilidade',chaveBot,async(req,res)=>{
  const {data,servico}=req.query;res.json({data,horarios:horariosLivres(data,servico,await listar())});
 });
-app.post('/api/integracao/agendamentos',chaveBot,(req,res)=>criar(req,res,'integracao'));
+// Chave de integração é somente leitura + evento de teste (observação da Ipê):
+// escrita fica só pelo site/painel. Endpoints de escrita recusam a chave.
+function escritaRecusada(req,res){res.status(403).json({erro:'Chave de integração é somente leitura; escrita só pelo site ou painel'});}
+app.post('/api/integracao/agendamentos',chaveBot,escritaRecusada);
 // Integração Ipê: consulta de eventos (sem webhook), agenda do dia e próximas.
 // Feed sem endereço/telefone; agenda/próximas com endereço e telefone para
 // resumo e lembrete.
@@ -127,12 +130,7 @@ app.get('/api/integracao/proximas',chaveBot,async(req,res)=>{
    .sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora)).slice(0,limite);
  res.json({sessoes:futuras.map(sessaoCompleta)});
 });
-app.post('/api/integracao/agendamentos/:id/confirmacao',chaveBot,async(req,res)=>{
- const d=await atualizar(req.params.id,{status:'confirmado_cliente'});
- if(!d)return res.status(404).json({erro:'Não encontrado'});
- await registrarEvento('confirmacao_cliente',d,{canalOrigem:'integracao'});
- res.json({ok:true});
-});
+app.post('/api/integracao/agendamentos/:id/confirmacao',chaveBot,escritaRecusada);
 // Painel
 function tokenAdmin(){return crypto.createHmac('sha256',process.env.ADMIN_PASSWORD||'').update('home-massagem-admin').digest('hex')}
 function authAdmin(req,res,next){
@@ -167,6 +165,8 @@ app.patch('/api/admin/agendamentos/:id',authAdmin,async(req,res)=>{
  if(!d)return res.status(404).json({erro:'Não encontrado'});
  if(campos.data&&campos.hora&&(campos.data!==anterior.data||campos.hora!==anterior.hora))
    await registrarEvento('agendamento_remarcado',d,{canalOrigem:'painel',horarioAnterior:isoSP(anterior.data,anterior.hora)});
+ if(campos.status==='confirmado_cliente'&&anterior.status!=='confirmado_cliente')
+   await registrarEvento('confirmacao_cliente',d,{canalOrigem:'painel'});
  if(campos.status==='cancelado'&&anterior.status!=='cancelado')
    await registrarEvento(anterior.servicoId==='bloqueio'?'bloqueio_removido':'agendamento_cancelado',d,{canalOrigem:'painel'});
  if(camposContato.length)

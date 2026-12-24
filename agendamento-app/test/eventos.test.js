@@ -65,12 +65,14 @@ test('fluxo completo: criar, feed, agenda do dia, remarcar, cancelar, bloqueio c
   r=await fetch(base+'/api/integracao/agenda?data=2026-12-29',{headers:chave});
   const dia=await r.json();
   assert.equal(dia.sessoes[0].endereco,'Av. Oculta, 9');assert.equal(dia.sessoes[0].telefone,'19888888888');
-  // confirmação da cliente
+  // confirmação da cliente: chave de integração é leitura, escrita recusada;
+  // confirmação entra pelo painel
   r=await fetch(base+'/api/integracao/agendamentos/'+id+'/confirmacao',{method:'POST',headers:chave});
-  assert.equal(r.status,200);
-  // login admin, remarcar + trocar endereço + bloqueio conflitante + cancelar
+  assert.equal(r.status,403);
   r=await fetch(base+'/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha:'teste'})});
   const auth={'content-type':'application/json',authorization:'Bearer '+(await r.json()).token};
+  r=await fetch(base+'/api/admin/agendamentos/'+id,{method:'PATCH',headers:auth,body:JSON.stringify({status:'confirmado_cliente'})});
+  assert.equal(r.status,200);
   r=await fetch(base+'/api/admin/agendamentos/'+id,{method:'PATCH',headers:auth,body:JSON.stringify({data:'2026-12-29',hora:'14:00',endereco:'Rua Nova, 5'})});
   assert.equal(r.status,200);
   r=await fetch(base+'/api/admin/bloqueios',{method:'POST',headers:auth,body:JSON.stringify({data:'2026-12-29',hora:'14:30',duracao:60})});

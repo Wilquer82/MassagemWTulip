@@ -18,7 +18,7 @@ A chave nunca vai em URL, chat ou repositório.
 ## Limite de consultas sugerido
 
 - Feed de eventos: 1 consulta a cada 2 min (7h–21h), espaçado de madrugada.
-- Agenda do dia / próximas: sob demanda (resumo da manhã e lembretes).
+- Agenda do dia / próximas: sob demanda. O resumo é consulta às **20h da véspera** pedindo a agenda do **dia seguinte** (`/agenda?data=<amanhã>`), não resumo da manhã; lembretes usam `/proximas`.
 - `limite` do feed: padrão 100, máximo 500. Se `temMais: true`, consulte de novo
   com o novo `cursor` até esgotar.
 
@@ -78,7 +78,7 @@ Bloqueio e desbloqueio:
 Confirmação da cliente:
 
 ```json
-{"id":"e55b...","tipo":"confirmacao_cliente","agendamentoId":"507f...","clientePrimeiroNome":"Maria","inicio":"2026-12-28T09:00:00-03:00","status":"confirmado_cliente","canalOrigem":"integracao","teste":false}
+{"id":"e55b...","tipo":"confirmacao_cliente","agendamentoId":"507f...","clientePrimeiroNome":"Maria","inicio":"2026-12-28T09:00:00-03:00","status":"confirmado_cliente","canalOrigem":"painel","teste":false}
 ```
 
 Alteração de endereço/contato de sessão marcada (só os campos, sem os valores):
@@ -106,7 +106,7 @@ Gera um `evento_teste` no feed para validar a consulta ponta a ponta.
 ## GET /api/integracao/agenda?data=2026-12-28
 
 Sessões do dia (sem canceladas), **com endereço completo e telefone** — uso:
-resumo da manhã e lembrete. Inclui bloqueios do dia.
+resumo das 20h da véspera (consultar a data do dia seguinte) e lembrete. Inclui bloqueios do dia.
 
 ```json
 {"data":"2026-12-28","sessoes":[{"id":"507f...","servico":"Massagem Relaxante","cliente":"Maria Clara Souza","telefone":"19999999999","endereco":"Rua Exemplo, 123","cidade":"Lindóia","bairro":"Centro","inicio":"2026-12-28T09:00:00-03:00","duracaoMin":60,"status":"confirmado"}]}
@@ -116,13 +116,15 @@ resumo da manhã e lembrete. Inclui bloqueios do dia.
 
 Próximas sessões a partir de agora, em ordem, mesmo formato da agenda do dia.
 
-## POST /api/integracao/agendamentos/:id/confirmacao
+## Escopo da chave: somente leitura + evento de teste
 
-Registra a confirmação da cliente (status `confirmado_cliente`) e gera o
-evento `confirmacao_cliente` no feed.
+A `INTEGRATION_API_KEY` só lê (`GET` de eventos, agenda, próximas e
+disponibilidade) e gera o evento de teste. Escrita fica só pelo site e pelo
+painel da Silmara. Estes endpoints recusam a chave com `403`:
+
+- `POST /api/integracao/agendamentos` — não cria agendamento.
+- `POST /api/integracao/agendamentos/:id/confirmacao` — não registra confirmação.
 
 ## Já existentes
 
 - `GET /api/integracao/disponibilidade?data=YYYY-MM-DD&servico=<id>`
-- `POST /api/integracao/agendamentos` — cria agendamento (gera
-  `agendamento_criado` com `canalOrigem: "integracao"`).
