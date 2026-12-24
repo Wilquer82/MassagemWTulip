@@ -573,6 +573,9 @@
         transform: translateY(-2px);
       }
 
+      .cta-duplo { display:flex; flex-wrap:wrap; gap:0.8rem; }
+      .cta-duplo .btn-primary, .cta-duplo .btn-secondary { text-align:center; }
+      @media (max-width:600px){ .cta-duplo{flex-direction:column;} .cta-duplo a{width:100%; box-sizing:border-box;} }
       /* Hero */
       .hero {
         min-height: 100vh;
@@ -1380,10 +1383,10 @@
         <a href="#precos">Preços</a>
         <a href="#contato">Contato</a>
         <a
-          href="https://wa.me/5519984228460?text=Ol%C3%A1!%20Vi%20os%20seus%20servi%C3%A7os%20pelo%20site%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
+          href="https://home-massagem-agendamento.onrender.com/"
           class="btn-whatsapp"
           target="_blank"
-          >Agendar</a
+          >Agendamento online</a>
         >
       </nav>
     </header>
@@ -1437,14 +1440,9 @@
           atendimento do começo ao fim. Massagem relaxante, drenagem,
           reflexologia e terapêutica em Lindóia, Águas de Lindóia e Serra Negra.
         </p>
-        <div class="hero-buttons">
-          <a
-            href="https://wa.me/5519984228460?text=Ol%C3%A1!%20Vi%20os%20seus%20servi%C3%A7os%20pelo%20site%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
-            class="btn-primary"
-            target="_blank"
-          >
-            Me chama no WhatsApp
-          </a>
+        <div class="hero-buttons cta-duplo">
+          <a href="https://home-massagem-agendamento.onrender.com/" class="btn-primary">Agendamento online</a>
+          <a href="https://wa.me/5519984228460" class="btn-secondary" target="_blank" rel="noopener">Falar com a Silmara no WhatsApp</a>
           <a href="#servicos" class="btn-secondary">Ver serviços</a>
         </div>
       </div>
@@ -1798,13 +1796,10 @@
         Sua primeira sessão pode ser o começo de uma nova rotina de bem-estar.
         Me chama e vamos conversar.
       </p>
-      <a
-        href="https://wa.me/5519984228460?text=Ol%C3%A1!%20Vi%20os%20seus%20servi%C3%A7os%20pelo%20site%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
-        class="btn-primary"
-        target="_blank"
-      >
-        Agendar pelo WhatsApp
-      </a>
+      <div class="cta-duplo" style="justify-content:center">
+        <a href="https://home-massagem-agendamento.onrender.com/" class="btn-primary">Agendamento online</a>
+        <a href="https://wa.me/5519984228460" class="btn-secondary" target="_blank" rel="noopener">Falar com a Silmara no WhatsApp</a>
+      </div>
     </section>
 
     <!-- Contact -->
@@ -1814,6 +1809,10 @@
         <div class="divider"></div>
       </div>
       <div class="contact-info">
+        <div class="contact-item">
+          <h3>Agendamento online</h3>
+          <p><a href="https://home-massagem-agendamento.onrender.com/">Escolher dia e horário</a></p>
+        </div>
         <div class="contact-item">
           <h3>WhatsApp</h3>
           <p>
