@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendar | Home Massagem Humanizada</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#fdfbf7;color:#2f3a2f;font-family:Montserrat,sans-serif}main{max-width:560px;margin:auto;padding:24px 18px 48px}h1{font-family:'Cormorant Garamond',serif;color:#4f6b4f;font-size:2.2rem;margin:.2em 0}label{display:block;margin:16px 0 6px;font-weight:600}select,input,textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #b9c4b4;border-radius:10px;font:inherit;background:#fff}.horarios{display:flex;flex-wrap:wrap;gap:8px}.horarios button{padding:10px 14px;border-radius:999px;border:1px solid #4f6b4f;background:#fff;color:#4f6b4f;font:inherit}.horarios button.sel{background:#4f6b4f;color:#fff}button.enviar{width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:#4f6b4f;color:#fff;font:inherit;font-weight:600}.aviso{background:#eef3ea;padding:12px;border-radius:10px}.erro{color:#9b2c2c}.ok{background:#e7f2e4;padding:16px;border-radius:12px}</style></head>
+<body><main><h1>Agende sua massagem</h1><p>Home Massagem Humanizada — atendimento a domicílio, segunda a sábado, 08:00 às 18:00.</p>
+<form id="f">
+<label>Serviço</label><select id="servico" required></select>
+<label>Cidade</label><select id="cidade" required></select>
+<label>Dia</label><input type="date" id="data" required>
+<label>Horário livre</label><div class="horarios" id="horarios"><span>Escolha o dia.</span></div>
+<label>Nome completo</label><input id="nome" required autocomplete="name">
+<label>Telefone / WhatsApp</label><input id="telefone" required inputmode="tel" autocomplete="tel">
+<label>Endereço do atendimento</label><input id="endereco" required autocomplete="street-address">
+<label>Observação (opcional)</label><textarea id="observacao" rows="3"></textarea>
+<label style="font-weight:400"><input type="checkbox" id="lgpd" required style="width:auto"> Concordo com o uso do meu nome e telefone para agendamento e contato sobre a sessão, conforme a LGPD.</label>
+<p class="erro" id="erro"></p><button class="enviar">Confirmar agendamento</button></form>
+<div id="resultado"></div></main>
+<script>
+let horaSel='';
+async function carregar(){const r=await fetch('/api/servicos');const d=await r.json();
+ servico.innerHTML=d.servicos.map(s=>`<option value="${s.id}">${s.nome} — R$ ${s.preco}</option>`).join('');
+ cidade.innerHTML=d.cidades.map(c=>`<option>${c}</option>`).join('');
+ data.min=new Date().toISOString().slice(0,10);}
+async function livres(){horaSel='';if(!data.value)return;
+ const r=await fetch(`/api/disponibilidade?data=${data.value}&servico=${servico.value}`);const d=await r.json();
+ horarios.innerHTML=d.horarios.length?d.horarios.map(h=>`<button type="button" data-h="${h}">${h}</button>`).join(''):'<span>Sem horários livres neste dia.</span>';
+ horarios.querySelectorAll('button').forEach(b=>b.onclick=()=>{horaSel=b.dataset.h;horarios.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});}
+servico.onchange=livres;data.onchange=livres;carregar();
+f.onsubmit=async e=>{e.preventDefault();erro.textContent='';
+ if(!horaSel){erro.textContent='Escolha um horário livre.';return}
+ const corpo={servico:servico.value,cidade:cidade.value,data:data.value,hora:horaSel,nome:nome.value,telefone:telefone.value,endereco:endereco.value,observacao:observacao.value,lgpd:lgpd.checked};
+ const r=await fetch('/api/agendamentos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});
+ const d=await r.json();if(!r.ok){erro.textContent=d.erro||'Não foi possível agendar.';livres();return}
+ f.hidden=true;const a=d.agendamento;
+ resultado.innerHTML=`<div class="ok"><h2>Agendamento confirmado</h2><p>${a.servico} — R$ ${a.preco}<br>${a.data.split('-').reverse().join('/')} às ${a.hora} em ${a.cidade}</p><p>Antes da sessão, preencha a <a href="https://massagemwtulip.onrender.com/anamnese">ficha de anamnese</a>.</p></div>`;};
+</script></body></html>

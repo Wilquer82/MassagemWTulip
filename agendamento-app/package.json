@@ -1,0 +1,23 @@
+{
+  "name": "home-massagem-agendamento",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

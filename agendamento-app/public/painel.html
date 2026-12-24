@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel | Home Massagem Humanizada</title><style>body{margin:0;background:#fdfbf7;color:#2f3a2f;font-family:system-ui}main{max-width:760px;margin:auto;padding:24px 18px}h1{color:#4f6b4f}input,button{padding:12px;border-radius:10px;border:1px solid #b9c4b4;font:inherit}button{background:#4f6b4f;color:#fff;border:0}.card{background:#fff;border:1px solid #dde5d8;border-radius:12px;padding:14px;margin:10px 0}.card button{margin:6px 6px 0 0;padding:8px 12px}</style></head>
+<body><main><h1>Agenda da Silmara</h1>
+<div id="login"><input type="password" id="senha" placeholder="Senha do painel" autocomplete="current-password"> <button id="entrar">Entrar</button><p id="erro"></p></div>
+<div id="agenda" hidden><h2>Agendamentos</h2><div id="lista"></div>
+<h2>Bloquear horário</h2><input type="date" id="bdata"> <input type="time" id="bhora"> <button id="bloquear">Bloquear 1 hora</button></div></main>
+<script>let token='';
+entrar.onclick=async()=>{const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha:senha.value})});
+ const d=await r.json();if(!r.ok){erro.textContent=d.erro;return}token=d.token;login.hidden=true;agenda.hidden=false;carregar()};
+async function carregar(){const r=await fetch('/api/admin/agendamentos',{headers:{authorization:'Bearer '+token}});const d=await r.json();
+ lista.innerHTML=d.agendamentos.map(a=>`<div class="card"><b>${a.data.split('-').reverse().join('/')} ${a.hora}</b> — ${a.servico} (${a.status})<br>${a.nome||''} ${a.telefone||''}<br>${a.cidade||''} ${a.endereco||''}<br>
+ <button onclick="acao('${a._id}','cancelado')">Cancelar</button><button onclick="remarcar('${a._id}')">Remarcar</button></div>`).join('')||'<p>Nenhum agendamento.</p>'}
+async function acao(id,status){await fetch('/api/admin/agendamentos/'+id,{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({status})});carregar()}
+async function remarcar(id){const data=prompt('Nova data (AAAA-MM-DD)');const hora=prompt('Novo horário (HH:MM)');if(!data||!hora)return;
+ const r=await fetch('/api/admin/agendamentos/'+id,{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({data,hora})});
+ if(!r.ok)alert((await r.json()).erro);carregar()}
+bloquear.onclick=async()=>{await fetch('/api/admin/bloqueios',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({data:bdata.value,hora:bhora.value,duracao:60})});carregar()};
+</script></body></html>
