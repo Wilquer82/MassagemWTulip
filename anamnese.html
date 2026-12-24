@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ficha de Anamnese | Home Massagem Humanizada</title>
+<meta name="description" content="Ficha de anamnese da Home Massagem Humanizada, preenchida pela Silmara junto com a cliente, com cópia para a paciente. Lindóia, Águas de Lindóia e Serra Negra." />
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{--creme:#fdfbf7;--rosa:#f5e6e0;--verde:#7a9b7a;--oliva:#4f6b4f;--oliva-escuro:#3d5540;--texto:#3d3a36;--suave:#5a6352;--borda:#d9d2c7;--erro:#a63a2e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--texto);font-family:"Montserrat",Arial,sans-serif;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;color:var(--oliva);line-height:1.2}
+h1{font-size:2.4rem;margin:0 0 .5rem}
+h2{font-size:1.6rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--rosa);padding-bottom:.3rem}
+.intro{color:var(--suave)}
+fieldset{border:1px solid var(--borda);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1rem;background:#fff}
+legend{font-weight:600;color:var(--oliva);padding:0 .4rem}
+label{display:block;font-weight:500;margin:.9rem 0 .3rem}
+.opcional{font-weight:400;color:var(--suave);font-size:.85em}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],select,textarea{width:100%;padding:.7rem .8rem;border:1px solid var(--borda);border-radius:8px;font:inherit;background:#fff;color:var(--texto)}
+textarea{min-height:4.5rem;resize:vertical}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.simnao{display:flex;gap:1.2rem;margin:.4rem 0 .2rem}
+.simnao label{display:flex;align-items:center;gap:.4rem;margin:0;font-weight:400;min-height:44px}
+input[type=radio],input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:var(--oliva)}
+.detalhe{display:none;margin-top:.5rem}
+.detalhe.aberto{display:block}
+.termo{background:var(--rosa);border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}
+.termo label,.imagem label{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;margin:0;cursor:pointer}
+.imagem{border:1px dashed var(--verde);border-radius:12px;padding:1rem 1.1rem;margin:1rem 0;background:#fff}
+.lgpd{font-size:.9rem;color:var(--suave)}
+a{color:var(--oliva);font-weight:500}
+button{width:100%;padding:1rem;border:0;border-radius:999px;background:var(--oliva);color:#fff;font:inherit;font-weight:600;font-size:1.05rem;cursor:pointer;margin-top:1.4rem;min-height:52px}
+button:hover{background:var(--oliva-escuro)}
+.destinos label{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;margin:.7rem 0;cursor:pointer;min-height:44px}
+.destinos label.desabilitado{opacity:.55;cursor:not-allowed}
+.destinos small{display:block;color:var(--suave)}
+#envios{display:none;margin-top:1.2rem}
+#envios.aberto{display:block}
+#envios a{display:block;text-align:center;padding:1rem;border-radius:999px;background:var(--oliva);color:#fff;font-weight:600;text-decoration:none;margin:.6rem 0;min-height:52px}
+#envios a:hover{background:var(--oliva-escuro)}
+#envios a.secundario{background:#fff;color:var(--oliva);border:2px solid var(--oliva)}
+.erro-msg{color:var(--erro);font-weight:600;display:none;margin-top:1rem}
+.erro-msg.aberto{display:block}
+footer{border-top:1px solid var(--rosa);padding:1.5rem 1.25rem;text-align:center;font-size:.88rem;color:var(--suave)}
+@media(min-width:640px){.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Ficha de Anamnese</h1>
+<p class="intro">Home Massagem Humanizada — Silmara, massoterapeuta. <strong>Esta ficha é preenchida pela Silmara, junto com você</strong>, para ficar registrada e ajudar a escolher a técnica e a pressão certas, com segurança. <strong>Você recebe uma cópia da ficha</strong> no seu e-mail ou WhatsApp. Leva cerca de 3 minutos.</p>
+
+<form id="ficha" novalidate>
+<h2>1. Dados da cliente</h2>
+<label for="nome">Nome completo *</label>
+<input id="nome" name="nome" type="text" autocomplete="name" required />
+<div class="duas">
+<div><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" type="date" autocomplete="bday" /></div>
+<div><label for="telefone">Telefone / WhatsApp *</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(19) 99999-9999" required /></div>
+<div><label for="email">E-mail <span class="opcional">(opcional — para a cliente receber a cópia da ficha por e-mail)</span></label><input id="email" name="email" type="email" autocomplete="email" /></div>
+<div><label for="cidade">Cidade</label><input id="cidade" name="cidade" type="text" autocomplete="address-level2" placeholder="Lindóia, Águas de Lindóia, Serra Negra..." /></div>
+</div>
+
+<div class="termo">
+<p><strong>🔒 Seus dados pessoais (LGPD).</strong> Seu nome completo, data de nascimento, telefone/WhatsApp e e-mail — este último opcional, só preencha se quiser — serão usados <strong>somente pela Home Massagem Humanizada (Silmara)</strong>, com o consentimento da cliente registrado nesta ficha, para agendamento, contato sobre a sessão, registro da ficha de anamnese, segurança do atendimento e conferência de idade e contraindicações. Seus dados <strong>não são vendidos nem compartilhados com terceiros para marketing</strong> e ficam guardados apenas pelo tempo necessário ao atendimento e ao cumprimento de obrigações legais. A cliente pode pedir acesso, correção, exclusão dos dados ou revogar este consentimento a qualquer tempo pelo WhatsApp <a href="https://wa.me/5519984228460">(19) 98422-8460</a>. Detalhes na <a href="privacidade.html">Política de Privacidade</a>.</p>
+<label><input type="checkbox" id="lgpd" required /> <span>A cliente foi informada, leu (ou ouviu a leitura) e concorda com o uso do nome completo, data de nascimento, telefone/WhatsApp e e-mail conforme o termo acima. *</span></label>
+</div>
+
+<h2>2. Objetivo da sessão</h2>
+<label for="objetivo">O que a cliente busca nesta sessão? *</label>
+<select id="objetivo" name="objetivo" required>
+<option value="">Escolha...</option>
+<option>Relaxamento</option><option>Alívio de dor / tensão</option><option>Drenagem linfática</option>
+<option>Modeladora</option><option>Gestante</option><option>Pós-operatório</option><option>Outro</option>
+</select>
+<div class="detalhe" id="det-objetivo"><label for="objetivo-detalhe">Conte um pouco mais</label><input id="objetivo-detalhe" type="text" /></div>
+
+<h2>3. Saúde da cliente</h2>
+<p class="intro">Silmara: pergunte item a item e marque as respostas da cliente — algumas condições mudam a técnica ou pedem liberação médica antes da massagem.</p>
+<div id="perguntas"></div>
+
+<fieldset>
+<legend>Dor atual</legend>
+<label for="dor-onde">A cliente sente dor em algum lugar hoje? Onde?</label>
+<input id="dor-onde" type="text" placeholder="Ex.: lombar, pescoço, ombros — ou deixe em branco" />
+<label for="dor-intensidade">Intensidade da dor (0 = sem dor, 10 = dor máxima)</label>
+<input id="dor-intensidade" type="number" min="0" max="10" inputmode="numeric" />
+</fieldset>
+
+<label for="observacoes">Observações livres <span class="opcional">(algo mais que a Silmara deva registrar?)</span></label>
+<textarea id="observacoes"></textarea>
+
+<h2>4. Termo de responsabilidade</h2>
+<div class="termo">
+<p>A cliente declara que as informações acima são verdadeiras, entende que a massagem é um cuidado complementar de bem-estar e <strong>não substitui tratamento médico</strong>, e se compromete a avisar durante a sessão se sentir qualquer desconforto.</p>
+<label><input type="checkbox" id="termo" required /> <span>A cliente foi informada, leu (ou ouviu a leitura) e concorda com o termo acima. *</span></label>
+</div>
+
+<h2>5. Autorização de uso de imagem <span class="opcional">(opcional)</span></h2>
+<div class="imagem">
+<label><input type="checkbox" id="imagem" /> <span>A cliente autoriza o uso de fotos e vídeos da sessão no Google Meu Negócio, no Instagram e no site da Home Massagem Humanizada, sem identificação além da própria imagem. A cliente pode revogar esta autorização a qualquer tempo pelo WhatsApp. <strong>Não autorizar não muda nada no atendimento.</strong></span></label>
+</div>
+
+<h2>6. Registro e cópia da ficha</h2>
+<div class="destinos">
+<label><input type="checkbox" id="dest-wa-silmara" checked /> <span><strong>Registro — WhatsApp da Silmara</strong> (19) 98422-8460 <small>Ficha registrada no WhatsApp da Silmara.</small></span></label>
+<label><input type="checkbox" id="dest-email-silmara" checked /> <span><strong>Registro — e-mail da Silmara</strong> silmara.fig@gmail.com <small>Ficha registrada no e-mail da Silmara.</small></span></label>
+<label id="rotulo-email-cliente"><input type="checkbox" id="dest-email-cliente" /> <span><strong>Cópia da paciente: e-mail dela</strong> <small id="ajuda-email-cliente">Preencha o e-mail da cliente no item 1 para habilitar a cópia.</small></span></label>
+<label id="rotulo-wa-cliente"><input type="checkbox" id="dest-wa-cliente" /> <span><strong>Cópia da paciente: WhatsApp dela</strong> <small>Envia a cópia para o número da cliente informado no item 1.</small></span></label>
+</div>
+
+<p class="lgpd">🔒 Nada fica salvo neste site: Silmara, toque em cada destino um de cada vez e confirme o envio no aplicativo (WhatsApp ou e-mail). Veja nossa <a href="privacidade.html">Política de Privacidade</a>.</p>
+
+<p class="erro-msg" id="erro" role="alert"></p>
+<button type="submit">Preparar envio da ficha</button>
+<div id="envios" aria-live="polite"></div>
+</form>
+</main>
+<footer>Home Massagem Humanizada · Lindóia, Águas de Lindóia e Serra Negra · <a href="privacidade.html">Privacidade</a></footer>
+
+<script>
+var PERGUNTAS=[
+["pressao","Pressão alta ou baixa?","Controlada com remédio?"],
+["diabetes","Diabetes?","Tipo e controle"],
+["cardiaco","Problemas cardíacos?","Quais? Tem liberação médica?"],
+["varizes","Varizes ou trombose?","Onde? Já teve trombose?"],
+["cirurgia","Cirurgia recente?","Qual cirurgia e quando?"],
+["gestante","Gestante ou amamentando?","Quantas semanas? / bebê com quantos meses?"],
+["alergia","Alergia a óleos, cremes ou fragrâncias?","A quê?"],
+["medicacao","Usa alguma medicação contínua?","Quais?"],
+["lesao","Fratura ou lesão recente?","Onde e quando?"],
+["pele","Doença ou ferida na pele?","Onde?"],
+["febre","Febre ou infecção no momento?",""],
+["tratamento","Tratamento médico em andamento?","Qual?"]
+];
+var caixa=document.getElementById("perguntas");
+PERGUNTAS.forEach(function(p){
+  var fs=document.createElement("fieldset");
+  fs.innerHTML="<legend>"+p[1]+"</legend>"+
+  '<div class="simnao">'+
+  '<label><input type="radio" name="'+p[0]+'" value="Sim"> Sim</label>'+
+  '<label><input type="radio" name="'+p[0]+'" value="Não"> Não</label></div>'+
+  (p[2]?'<div class="detalhe" id="det-'+p[0]+'"><label for="'+p[0]+'-detalhe">'+p[2]+'</label><input id="'+p[0]+'-detalhe" type="text"></div>':"");
+  caixa.appendChild(fs);
+  fs.addEventListener("change",function(e){
+    var d=document.getElementById("det-"+p[0]);
+    if(d)d.classList.toggle("aberto",e.target.value==="Sim");
+  });
+});
+document.getElementById("objetivo").addEventListener("change",function(e){
+  document.getElementById("det-objetivo").classList.toggle("aberto",e.target.value==="Outro");
+});
+function v(id){return document.getElementById(id).value.trim();}
+function emailValido(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+function foneCliente(){
+  var d=v("telefone").replace(/\D/g,"");
+  if(d.length===10||d.length===11)d="55"+d;
+  return d;
+}
+function atualizarDestinoEmail(){
+  var ok=emailValido(v("email"));
+  var cx=document.getElementById("dest-email-cliente");
+  cx.disabled=!ok;
+  if(!ok)cx.checked=false;
+  document.getElementById("rotulo-email-cliente").classList.toggle("desabilitado",!ok);
+  document.getElementById("ajuda-email-cliente").textContent=ok?
+    "Cópia da ficha para o e-mail da cliente: "+v("email")+".":
+    "Preencha o e-mail da cliente no item 1 para habilitar a cópia.";
+}
+document.getElementById("email").addEventListener("input",atualizarDestinoEmail);
+atualizarDestinoEmail();
+function atualizarDestinoWhats(){
+  var ok=v("telefone").replace(/\D/g,"").length>=10;
+  var cx=document.getElementById("dest-wa-cliente");
+  cx.disabled=!ok;
+  if(!ok)cx.checked=false;
+  document.getElementById("rotulo-wa-cliente").classList.toggle("desabilitado",!ok);
+}
+document.getElementById("telefone").addEventListener("input",atualizarDestinoWhats);
+atualizarDestinoWhats();
+document.getElementById("ficha").addEventListener("submit",function(e){
+  e.preventDefault();
+  var erro=document.getElementById("erro");
+  var envios=document.getElementById("envios");
+  var faltam=[];
+  if(!v("nome"))faltam.push("nome completo");
+  if(v("telefone").replace(/\D/g,"").length<10)faltam.push("telefone/WhatsApp válido");
+  if(!v("objetivo"))faltam.push("objetivo da sessão");
+  if(!document.getElementById("lgpd").checked)faltam.push("aceite do termo LGPD dos dados pessoais");
+  if(!document.getElementById("termo").checked)faltam.push("aceite do termo de responsabilidade");
+  var destinos=[
+    ["dest-wa-silmara","WhatsApp da Silmara"],
+    ["dest-email-silmara","E-mail da Silmara"],
+    ["dest-email-cliente","Cópia da paciente: e-mail dela"],
+    ["dest-wa-cliente","Cópia da paciente: WhatsApp dela"]
+  ].filter(function(d){return document.getElementById(d[0]).checked;});
+  if(!destinos.length)faltam.push("pelo menos um destino de envio no item 6");
+  if(faltam.length){
+    erro.textContent="Falta preencher: "+faltam.join(", ")+".";
+    erro.classList.add("aberto");
+    envios.classList.remove("aberto");envios.innerHTML="";
+    erro.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  erro.classList.remove("aberto");
+  var L=[];
+  L.push("*Ficha de Anamnese — Home Massagem Humanizada*");
+  L.push("");
+  L.push("*Nome:* "+v("nome"));
+  if(v("nascimento")){var d=v("nascimento").split("-");L.push("*Nascimento:* "+d[2]+"/"+d[1]+"/"+d[0]);}
+  L.push("*Telefone:* "+v("telefone"));
+  if(v("email"))L.push("*E-mail:* "+v("email"));
+  if(v("cidade"))L.push("*Cidade:* "+v("cidade"));
+  L.push("*Objetivo:* "+v("objetivo")+(v("objetivo-detalhe")?" — "+v("objetivo-detalhe"):""));
+  L.push("");
+  L.push("*Saúde:*");
+  PERGUNTAS.forEach(function(p){
+    var r=document.querySelector('input[name="'+p[0]+'"]:checked');
+    var det=document.getElementById(p[0]+"-detalhe");
+    L.push("• "+p[1]+" "+(r?r.value:"não respondeu")+(r&&r.value==="Sim"&&det&&det.value.trim()?" — "+det.value.trim():""));
+  });
+  if(v("dor-onde")||v("dor-intensidade"))L.push("• Dor atual: "+(v("dor-onde")||"—")+(v("dor-intensidade")?" (intensidade "+v("dor-intensidade")+"/10)":""));
+  if(v("observacoes"))L.push("*Observações:* "+v("observacoes"));
+  L.push("");
+  L.push("*Termo LGPD (nome, nascimento, telefone e e-mail):* cliente informada e de acordo ✅");
+  L.push("*Termo de responsabilidade:* cliente informada e de acordo ✅");
+  L.push("*Uso de imagem:* "+(document.getElementById("imagem").checked?"AUTORIZO fotos/vídeos no Google, Instagram e site 📸":"não autorizo"));
+  var texto=L.join("\n");
+  var textoEmail=texto.replace(/\*/g,"");
+  var assunto="Ficha de anamnese — "+v("nome");
+  // mailto tem limite prático de tamanho: se passar, manda versão resumida com aviso
+  function mailto(para){
+    var corpo=textoEmail;
+    var url="mailto:"+para+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo);
+    if(url.length>1800){
+      corpo="Ficha de anamnese de "+v("nome")+" ("+v("telefone")+"), objetivo: "+v("objetivo")+".\n\nA ficha completa foi enviada pelo WhatsApp; esta é uma versão resumida porque o e-mail tem limite de tamanho.\nTermo LGPD: aceito. Termo de responsabilidade: aceito. Uso de imagem: "+(document.getElementById("imagem").checked?"autorizo":"não autorizo")+".";
+      url="mailto:"+para+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo);
+    }
+    return url;
+  }
+  var links={
+    "dest-wa-silmara":["📲 Registrar no WhatsApp da Silmara","https://wa.me/5519984228460?text="+encodeURIComponent(texto),false],
+    "dest-email-silmara":["✉️ Registrar no e-mail da Silmara",mailto("silmara.fig@gmail.com"),true],
+    "dest-email-cliente":["✉️ Enviar cópia para o e-mail da paciente",mailto(v("email")),true],
+    "dest-wa-cliente":["📲 Enviar cópia para o WhatsApp da paciente","https://wa.me/"+foneCliente()+"?text="+encodeURIComponent(texto),true]
+  };
+  envios.innerHTML="<p><strong>Ficha pronta ✅</strong> Silmara, toque em cada botão abaixo, um de cada vez, e confirme o envio no aplicativo — primeiro o registro, depois a cópia da paciente:</p>";
+  destinos.forEach(function(d){
+    var a=document.createElement("a");
+    a.href=links[d[0]][1];
+    a.target="_blank";a.rel="noopener";
+    if(links[d[0]][2])a.className="secundario";
+    a.textContent=links[d[0]][0];
+    envios.appendChild(a);
+  });
+  envios.classList.add("aberto");
+  envios.scrollIntoView({behavior:"smooth",block:"center"});
+});
+</script>
+</body>
+</html>
